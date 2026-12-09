@@ -82,12 +82,30 @@ Confirmed via `notebooks/01_eda.ipynb` by decoding `T_var` directly from `N-CMAP
 ### Y — Remaining Useful Life target (1 column)
 Single integer column: cycles remaining until failure. No `_var` name list — a single value needs no column labels.
 ## Derived training label (built in `preprocessing.py` — not native to the files)
-None of the three files contains a native multi-class fault label. The training label is derived as:
-- `hs == 1` → class 0 (healthy), pooled across all three files
-- `hs == 0` in `N-CMAPSS_DS01-005.h5` → class 1
-- `hs == 0` in `N-CMAPSS_DS03-012.h5` → class 2
-- `hs == 0` in `N-CMAPSS_DS08a-009.h5` → class 3
-Pooling healthy samples across files forces the model to learn genuine degradation signatures rather than per-file artifacts — see `deliverables/multiclass_fault_classification_plan.docx` for the full reasoning.
+**Stale section corrected (November 2026):** the three-file, pooled-healthy
+4-class scheme previously described here was an earlier design and is
+**not** what this project actually implements — see
+`deliverables/multiclass_fault_classification_plan.docx`, kept only as a
+superseded historical record. The real, currently implemented label
+(confirmed against `_build_labels()` in `src/edge_fault_dx/data/loaders.py`,
+and matching `docs/praxis/data-dictionary.md`) is:
+
+None of the nine files contains a native multi-label fault flag. Each row's
+label is derived as five independent binary per-component flags —
+`fan_fail`, `lpc_fail`, `hpc_fail`, `hpt_fail`, `lpt_fail` — using two
+rules combined:
+- **Rule 1 ("when"):** `fail = 1` if `RUL ≤ 30` cycles, else `0`.
+- **Rule 2 ("what"):** where Rule 1 is `1`, set the flag(s) for whichever
+  component(s) that source file is mapped to (Akindoju, 2025, Table 4.1):
+  DS01/DS02 → HPT; DS03 → HPT+LPT; DS04 → Fan; DS05 → HPC; DS06 →
+  HPC+LPC; DS07 → LPT; DS08a/DS08c → all five.
+
+This two-rule construction matches Akindoju's Section 4.2.1 methodology
+directly — see `deliverables/relabel_decision_akindoju_alignment.docx`
+and `deliverables/rul_and_fault_classification_approach.docx` for the
+full decision record. Real confirmed output: 44,262,110 labeled rows
+across all 9 files, windowed (Phase 2) into 710,036 training / 175,177
+validation windows.
 ## Jetson-Bench (self-generated) fields
 | Field | Description | Unit |
 |---|---|---|

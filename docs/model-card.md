@@ -1,20 +1,55 @@
 # Model Card — E-O MA1DCNN
 Following the structure of Mitchell et al. (2019), *Model Cards for Model
 Reporting*.
+## Status (as of December 2026)
+Baseline training, structured pruning, and INT8 quantization (Model
+details below) have been run for real and their results confirmed. The
+seven models (baseline, recovered20/40/60 in FP32, qat20/40/60 with an
+INT8 trunk) were exported to ONNX, verified, and run on a Jetson Orin
+Nano 8GB Super (JetPack 7.2.1, TensorRT 10.16.2.10, ONNX Runtime 1.31.1
+built from source on the board). Measured on the Jetson so far: parity
+with PyTorch on the validation windows, and latency under the plan's
+protocol (H2, **not supported** — see Metrics). **Not yet measured:**
+energy and power draw (H3) and the final Step 10 comparison. Details:
+Section 4.7 of the praxis write-up and
+`deliverables/methods_deviation_qat_int8_tensorrt.docx`. See also
+[`README.md`](../README.md#current-status-as-of-november-2026).
 ## Model details
-- **Architecture:** Multi-Head Attention 1D-CNN (MA1DCNN), edge-optimized
-  variant (E-O MA1DCNN) via structured channel pruning + INT8 quantization.
-- **Baseline:** Full-precision MA1DCNN trained on a workstation GPU,
-  hyperparameters tuned with Optuna.
-- **Compression:** Mixed-precision training → structured pruning
-  (25/50/75% channel ratios) → post-training INT8 quantization →
-  TensorRT compilation.
-- **Format:** Exported to ONNX, compiled to a TensorRT engine for
-  deployment.
+- **Architecture:** MA1DCNN — three 1D conv blocks, a Channel Attention
+  Module (CAM, squeeze-and-excitation style) and an Elementwise Attention
+  Module (EAM, 1×1-conv + sigmoid gate), global average pooling, and a
+  fully-connected classification head. 66,534 total parameters (55,904
+  conv trunk + 8,481 CAM/EAM + 2,149 FC head), confirmed from
+  `src/edge_fault_dx/models/ma1dcnn.py`. The edge-optimized variant
+  (E-O MA1DCNN) is this same architecture after structured channel
+  pruning + INT8 quantization — it is not a separate architecture file.
+- **Baseline:** Full-precision MA1DCNN (trial 13) trained on a workstation
+  GPU, hyperparameters tuned with a 30-trial Optuna multi-objective search
+  (`optuna_search.py`; no sampler was pinned in code, so Optuna's own
+  documented default for a multi-objective study applies — NSGA-II, not
+  TPE, which is the single-objective default). Confirmed macro-F1 = 0.8440
+  (two independent re-runs through `train.py`, agreeing with the original
+  search's own 0.8375 within 0.0075); a separate production-CLI checkpoint
+  run confirmed 0.8401.
+- **Compression:** Structured L1-norm channel pruning at **20/40/60%**
+  channel ratios (not 25/50/75% — see `src/edge_fault_dx/compression/
+  pruning.py`'s real constants), each fine-tune-recovered against a
+  retention bar of baseline − 0.05 (0.7940), then INT8 quantization —
+  static post-training quantization (PTQ) first, quantization-aware
+  training (QAT) fallback when PTQ misses the bar. Currently implemented
+  as PyTorch eager-mode quantization (`fbgemm` backend, CPU). On the
+  Jetson, TensorRT 10.16.2.10 compiled the four FP32 models (baseline and
+  the three recovered models) but **could not build the three QAT
+  models** (parser error: unsupported UINT8 input); those ran with the
+  ONNX Runtime CUDA provider instead.
+- **Format:** PyTorch checkpoint (`.pt`) and seven ONNX files (verified
+  by size and SHA-256 on the Jetson). TensorRT engines are built at run
+  time for the FP32 models only.
 ## Intended use
 - **Primary use:** Real-time, on-device fault classification for aircraft
   turbofan engine components during flight operations, running on
-  resource-constrained edge hardware (NVIDIA Jetson Nano class).
+  resource-constrained edge hardware (NVIDIA Jetson Orin Nano class;
+  tested on the Orin Nano 8GB Super).
 - **Primary users:** Aerospace maintenance teams / onboard health
   monitoring systems.
 - **Out of scope:** Direct flight-control or autonomous shutdown
@@ -36,17 +71,21 @@ cycle "imminent failure" threshold, following Akindoju (2025), Table
 4.1. See [`docs/praxis/07-data-sources.md`](praxis/07-data-sources.md)
 and [`docs/data-dictionary.md`](data-dictionary.md).
 ## Metrics
-| Metric | Baseline (FP32, workstation) | Edge target |
-|---|---|---|
-| Accuracy | 98.16% | ≥ 93.25% |
-| Macro-precision | TBD | within 5% of baseline |
-| Recall / F1 | TBD | within 5% of baseline |
-| Hamming loss | TBD | within 5% of baseline |
-| Jaccard index (multi-label) | TBD | within 5% of baseline |
-| ROC-AUC | TBD | report alongside accuracy |
-| Inference latency | FP32 baseline | ≥ 25% reduction |
-| Energy / inference | uncompressed baseline | ≥ 20% reduction |
-| Power draw | uncompressed baseline | ≥ 3% reduction |
+| Metric | Baseline (FP32, workstation) | Edge target | Current real result |
+|---|---|---|---|
+| Accuracy (Akindoju, 2025, reference point — different model/run) | 98.16% | ≥ 93.25% relative | n/a — this project reports macro-F1 (below), not subset accuracy, as its primary metric |
+| **Macro-F1 (this project's confirmed metric)** | — | ≥ 93.25% relative to 98.16% | **0.8440 / 0.8401 confirmed — below floor** |
+| Macro-precision (trial 13, threshold 0.4215) | TBD | within 5% of baseline | ≈ 0.75–0.77 across real re-runs |
+| Macro-recall (trial 13, threshold 0.4215) | TBD | within 5% of baseline | ≈ 0.94–0.96 across real re-runs |
+| Hamming loss | TBD | within 5% of baseline | Not separately reported yet |
+| Jaccard index (multi-label) | TBD | within 5% of baseline | Not separately reported yet |
+| ROC-AUC | TBD | report alongside accuracy | Not computed (not used by this project's real training/eval loop) |
+| Noise-robustness, architecture-controlled (paired t-test) | — | MA1DCNN advantage expected | **Tested, not significant** — controlled p = 0.7810 (confounded first run was p = 0.0000, traced to a compression-method mismatch, not architecture) |
+| Inference latency (CPU, Colab, batch 1 — earlier, not Jetson) | — | ≥ 25% reduction vs. FP32, on Jetson | 20% QAT: p50 0.485 ms; 40% QAT: 0.481 ms; 60% QAT: 0.461 ms (real benchmarks, wrong hardware target) |
+| **Inference latency (Jetson Orin Nano 8GB Super, batch 1, preprocessing included, 25 W, clocks locked; 1,000 timings per configuration)** | FP32 baseline: 0.324 ms (TensorRT, TF32 allowed), 0.731 ms (CUDA) | ≥ 25% reduction vs. FP32 (H2) | **Not met — H2 not supported.** Best cut 9.0% (recovered60, TensorRT, TF32 allowed; 95% interval 8.7% to 9.2%), 2.1% with TF32 off. QAT models 18.4% to 29.3% slower than the FP32 baseline on CUDA (TensorRT cannot build them) |
+| Jetson vs. PyTorch parity (validation windows, 875,885 decisions) | PyTorch logits | Same decisions | Macro-F1 within 0.0001 of PyTorch in every run; 0 to 180 decisions flipped (TensorRT with TF32 off: 0). qat60 mean logit difference 0.0187, above its 0.01 limit, traced to PyTorch INT8 backend differences |
+| Energy / inference (Jetson) | uncompressed baseline | ≥ 20% reduction | Not yet measured — latency and parity are done; the energy method (H3) is not yet fixed |
+| Power draw (Jetson) | uncompressed baseline | ≥ 3% reduction | Not yet measured — latency and parity are done; the energy method (H3) is not yet fixed |
 ## Limitations
 - N-CMAPSS is a synthetic simulation; it lacks real in-flight sensor
   noise, creating a synthetic-to-reality gap.
@@ -64,10 +103,22 @@ and [`docs/data-dictionary.md`](data-dictionary.md).
 - Onboard INA3221 power sensing carries bias and ambient-temperature
   sensitivity; results are spot-checked against an external USB power
   meter.
-- Thermal throttling / background processes on the Jetson Nano can add
-  latency-measurement variance.
+- Thermal throttling / background processes on the Jetson Orin Nano can
+  add latency-measurement variance. The H2 run locked the clocks at 25 W
+  and temperatures rose by under 1.5 °C, but it was one session.
 - Results are benchmark-validated on synthetic data pending real-sensor
   confirmation.
+- The confirmed baseline macro-F1 (0.8440 / 0.8401) is below the 93.25%
+  floor required relative to Akindoju's (2025) 98.16% accuracy baseline —
+  an upstream gap this project's compression and noise-robustness work
+  does not close, since it sits before compression in the pipeline.
+- Compression and quantization accuracy results above are measured on
+  PyTorch eager-mode INT8 (CPU, `fbgemm`) and checked for parity on the
+  Jetson. The Jetson latency run times a blocking `session.run()` with
+  preprocessing included, but not sensor read or window assembly, and
+  uses no CUDA events. The QAT models could not be built by TensorRT, so
+  they were measured on CUDA only. Energy and power on the Jetson (H3)
+  have not been measured.
 ## Ethical / safety considerations
 Sub-threshold-confidence predictions must degrade to human review rather
 than silently passing through, so that speed gains never risk an
