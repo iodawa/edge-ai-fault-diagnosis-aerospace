@@ -84,8 +84,8 @@ and [`docs/data-dictionary.md`](data-dictionary.md).
 | Inference latency (CPU, Colab, batch 1 — earlier, not Jetson) | — | ≥ 25% reduction vs. FP32, on Jetson | 20% QAT: p50 0.485 ms; 40% QAT: 0.481 ms; 60% QAT: 0.461 ms (real benchmarks, wrong hardware target) |
 | **Inference latency (Jetson Orin Nano 8GB Super, batch 1, preprocessing included, 25 W, clocks locked; 1,000 timings per configuration)** | FP32 baseline: 0.324 ms (TensorRT, TF32 allowed), 0.731 ms (CUDA) | ≥ 25% reduction vs. FP32 (H2) | **Not met — H2 not supported.** Best cut 9.0% (recovered60, TensorRT, TF32 allowed; 95% interval 8.7% to 9.2%), 2.1% with TF32 off. QAT models 18.4% to 29.3% slower than the FP32 baseline on CUDA (TensorRT cannot build them) |
 | Jetson vs. PyTorch parity (validation windows, 875,885 decisions) | PyTorch logits | Same decisions | Macro-F1 within 0.0001 of PyTorch in every run; 0 to 180 decisions flipped (TensorRT with TF32 off: 0). qat60 mean logit difference 0.0187, above its 0.01 limit, traced to PyTorch INT8 backend differences |
-| Energy / inference (Jetson) | uncompressed baseline | ≥ 20% reduction | Not yet measured — latency and parity are done; the energy method (H3) is not yet fixed |
-| Power draw (Jetson) | uncompressed baseline | ≥ 3% reduction | Not yet measured — latency and parity are done; the energy method (H3) is not yet fixed |
+| Energy / inference (Jetson) | uncompressed baseline | ≥ 20% reduction | Not yet measured — latency and parity are done; the energy method (H3) is planned (Jetson INA3221 sensor via tegrastats, cross-checked with a Kill-A-Watt P4400 wall meter) but the measurement has not been run |
+| Power draw (Jetson) | uncompressed baseline | ≥ 3% reduction | Not yet measured — latency and parity are done; the energy method (H3) is planned (Jetson INA3221 sensor via tegrastats, cross-checked with a Kill-A-Watt P4400 wall meter) but the measurement has not been run |
 ## Limitations
 - N-CMAPSS is a synthetic simulation; it lacks real in-flight sensor
   noise, creating a synthetic-to-reality gap.
