@@ -9,8 +9,9 @@ INT8 trunk) were exported to ONNX, verified, and run on a Jetson Orin
 Nano 8GB Super (JetPack 7.2.1, TensorRT 10.16.2.10, ONNX Runtime 1.31.1
 built from source on the board). Measured on the Jetson so far: parity
 with PyTorch on the validation windows, and latency under the plan's
-protocol (H2, **not supported** — see Metrics). **Not yet measured:**
-energy and power draw (H3) and the final Step 10 comparison. Details:
+protocol (H2, **not supported** — see Metrics), and energy and power
+draw (H3, **not supported** — see Metrics). **Not yet done:** the final
+Step 10 comparison. Details:
 Section 4.7 of the praxis write-up and
 `deliverables/methods_deviation_qat_int8_tensorrt.docx`. See also
 [`README.md`](../README.md#current-status-as-of-november-2026).
@@ -84,8 +85,8 @@ and [`docs/data-dictionary.md`](data-dictionary.md).
 | Inference latency (CPU, Colab, batch 1 — earlier, not Jetson) | — | ≥ 25% reduction vs. FP32, on Jetson | 20% QAT: p50 0.485 ms; 40% QAT: 0.481 ms; 60% QAT: 0.461 ms (real benchmarks, wrong hardware target) |
 | **Inference latency (Jetson Orin Nano 8GB Super, batch 1, preprocessing included, 25 W, clocks locked; 1,000 timings per configuration)** | FP32 baseline: 0.324 ms (TensorRT, TF32 allowed), 0.731 ms (CUDA) | ≥ 25% reduction vs. FP32 (H2) | **Not met — H2 not supported.** Best cut 9.0% (recovered60, TensorRT, TF32 allowed; 95% interval 8.7% to 9.2%), 2.1% with TF32 off. QAT models 18.4% to 29.3% slower than the FP32 baseline on CUDA (TensorRT cannot build them) |
 | Jetson vs. PyTorch parity (validation windows, 875,885 decisions) | PyTorch logits | Same decisions | Macro-F1 within 0.0001 of PyTorch in every run; 0 to 180 decisions flipped (TensorRT with TF32 off: 0). qat60 mean logit difference 0.0187, above its 0.01 limit, traced to PyTorch INT8 backend differences |
-| Energy / inference (Jetson) | uncompressed baseline | ≥ 20% reduction | Not yet measured — latency and parity are done; the energy method (H3) is planned (Jetson INA3221 sensor via tegrastats, cross-checked with a Kill-A-Watt P4400 wall meter) but the measurement has not been run |
-| Power draw (Jetson) | uncompressed baseline | ≥ 3% reduction | Not yet measured — latency and parity are done; the energy method (H3) is planned (Jetson INA3221 sensor via tegrastats, cross-checked with a Kill-A-Watt P4400 wall meter) but the measurement has not been run |
+| Energy / inference (Jetson Orin Nano 8GB Super, batch 1, 25 W, INA3221 VDD_IN rail via tegrastats, idle 6.847 W subtracted; 5 repeats of 20 s per model) | uncompressed baseline, same provider and TF32 setting | ≥ 20% reduction | **Not met — H3 not supported.** Primary comparison (TensorRT, TF32 allowed): best net-energy cut is recovered60 at −18.6% (95% interval −20.0% to −17.2%); total energy falls by at most 9.7%. Closest case anywhere: TensorRT, TF32 off, recovered60, −19.9% (−21.5% to −18.4%), whose interval does not clear −20%. QAT models (CUDA only) use more energy than the baseline: +9% to +39% net, +18% to +32% total |
+| Power draw (Jetson Orin Nano 8GB Super, same run) | uncompressed baseline, same provider and TF32 setting | ≥ 3% reduction | **Not met in the primary comparison:** best is recovered60 at −1.9% (−2.3% to −1.6%). One secondary row reaches it: TensorRT, TF32 off, recovered60, −3.3% (−3.6% to −3.1%), one of 36 threshold checks, and not repeated in a first run made in a different clock state (−2.7%). Baseline draws about 8.1 to 8.4 W under load against 6.847 W idle |
 ## Limitations
 - N-CMAPSS is a synthetic simulation; it lacks real in-flight sensor
   noise, creating a synthetic-to-reality gap.
@@ -101,8 +102,15 @@ and [`docs/data-dictionary.md`](data-dictionary.md).
   [`deliverables/ds08d_finding_and_sources.docx`](../deliverables/ds08d_finding_and_sources.docx)
   for the full investigation.
 - Onboard INA3221 power sensing carries bias and ambient-temperature
-  sensitivity; results are spot-checked against an external USB power
-  meter.
+  sensitivity. In the H3 run the sensor was logged ten times a second
+  but its value changed only about once a second, so each 20 s block
+  rests on roughly 20 distinct readings. Idle power was measured once,
+  at the start. A Kill-A-Watt P4400 wall meter was used as a
+  plausibility check: it read about 1.5 times the sensor (10.6 W
+  against 6.847 W at idle, 12.2 W against 8.161 W under load), which is
+  expected because it also counts the carrier board, fan and adapter
+  losses; the two moved in the same direction. The meter's kWh display
+  steps in 10 Wh, too coarse to compare session energy.
 - Thermal throttling / background processes on the Jetson Orin Nano can
   add latency-measurement variance. The H2 run locked the clocks at 25 W
   and temperatures rose by under 1.5 °C, but it was one session.
@@ -118,7 +126,15 @@ and [`docs/data-dictionary.md`](data-dictionary.md).
   preprocessing included, but not sensor read or window assembly, and
   uses no CUDA events. The QAT models could not be built by TensorRT, so
   they were measured on CUDA only. Energy and power on the Jetson (H3)
-  have not been measured.
+  come from one reported session (run 2, 14 December 2026) of five
+  repeats per setting. The clocks were read at CPU 1,728 MHz and GPU
+  1,020 MHz (the H2 setting) about an hour before the run; the run's own
+  state file did not record them. An earlier full run, made in a different clock
+  state (CPU 1,344 MHz, GPU 918 MHz, 4 GPU units, which differs from the
+  H2 run), gave results within 1.6 points of net energy for 16 of 18
+  comparisons and the same verdict; it is described in the results
+  document and not used for the verdict. The QAT models ran on CUDA
+  only, so the INT8 models were not compared on TensorRT.
 ## Ethical / safety considerations
 Sub-threshold-confidence predictions must degrade to human review rather
 than silently passing through, so that speed gains never risk an
