@@ -1,0 +1,22 @@
+
+===== provider=trt tf32=on =====
+
+===== provider=trt tf32=off =====
+[0;93m2026-11-23 20:47:07.675847784 [W:onnxruntime:Default, tensorrt_execution_provider.h:100 log] [2026-11-24 04:47:07 WARNING] Environment variable NVIDIA_TF32_OVERRIDE=0 but BuilderFlag::kTF32 is set. Disabling TF32.[m
+[0;93m2026-11-23 20:47:08.251066406 [W:onnxruntime:Default, tensorrt_execution_provider.h:100 log] [2026-11-24 04:47:08 WARNING] Environment variable NVIDIA_TF32_OVERRIDE=0 but BuilderFlag::kTF32 is set. Disabling TF32.[m
+[0;93m2026-11-23 20:47:14.434218969 [W:onnxruntime:Default, tensorrt_execution_provider.h:100 log] [2026-11-24 04:47:14 WARNING] Environment variable NVIDIA_TF32_OVERRIDE=0 but BuilderFlag::kTF32 is set. Disabling TF32.[m
+[0;93m2026-11-23 20:47:14.438245651 [W:onnxruntime:Default, tensorrt_execution_provider.h:100 log] [2026-11-24 04:47:14 WARNING] Environment variable NVIDIA_TF32_OVERRIDE=0 but BuilderFlag::kTF32 is set. Disabling TF32.[m
+[0;93m2026-11-23 20:47:17.643352004 [W:onnxruntime:Default, tensorrt_execution_provider.h:100 log] [2026-11-24 04:47:17 WARNING] Environment variable NVIDIA_TF32_OVERRIDE=0 but BuilderFlag::kTF32 is set. Disabling TF32.[m
+[0;93m2026-11-23 20:47:17.647222482 [W:onnxruntime:Default, tensorrt_execution_provider.h:100 log] [2026-11-24 04:47:17 WARNING] Environment variable NVIDIA_TF32_OVERRIDE=0 but BuilderFlag::kTF32 is set. Disabling TF32.[m
+[0;93m2026-11-23 20:47:20.865051516 [W:onnxruntime:Default, tensorrt_execution_provider.h:100 log] [2026-11-24 04:47:20 WARNING] Environment variable NVIDIA_TF32_OVERRIDE=0 but BuilderFlag::kTF32 is set. Disabling TF32.[m
+[0;93m2026-11-23 20:47:20.869197235 [W:onnxruntime:Default, tensorrt_execution_provider.h:100 log] [2026-11-24 04:47:20 WARNING] Environment variable NVIDIA_TF32_OVERRIDE=0 but BuilderFlag::kTF32 is set. Disabling TF32.[m
+
+===== provider=cuda tf32=on =====
+[0;93m2026-11-23 20:47:27.239707678 [W:onnxruntime:, transformer_memcpy.cc:111 ApplyImpl] 3 Memcpy nodes are added to the graph main_graph for CUDAExecutionProvider. It might have negative impact on performance (including unable to run CUDA graph). Set session_options.log_severity_level=1 to see the detail logs before this message.[m
+[0;93m2026-11-23 20:47:27.277992730 [W:onnxruntime:, transformer_memcpy.cc:111 ApplyImpl] 3 Memcpy nodes are added to the graph main_graph for CUDAExecutionProvider. It might have negative impact on performance (including unable to run CUDA graph). Set session_options.log_severity_level=1 to see the detail logs before this message.[m
+[0;93m2026-11-23 20:47:27.311427845 [W:onnxruntime:, transformer_memcpy.cc:111 ApplyImpl] 3 Memcpy nodes are added to the graph main_graph for CUDAExecutionProvider. It might have negative impact on performance (including unable to run CUDA graph). Set session_options.log_severity_level=1 to see the detail logs before this message.[m
+
+===== provider=cuda tf32=off =====
+[0;93m2026-11-23 20:47:34.010860036 [W:onnxruntime:, transformer_memcpy.cc:111 ApplyImpl] 3 Memcpy nodes are added to the graph main_graph for CUDAExecutionProvider. It might have negative impact on performance (including unable to run CUDA graph). Set session_options.log_severity_level=1 to see the detail logs before this message.[m
+[0;93m2026-11-23 20:47:34.043401284 [W:onnxruntime:, transformer_memcpy.cc:111 ApplyImpl] 3 Memcpy nodes are added to the graph main_graph for CUDAExecutionProvider. It might have negative impact on performance (including unable to run CUDA graph). Set session_options.log_severity_level=1 to see the detail logs before this message.[m
+[0;93m2026-11-23 20:47:34.073672936 [W:onnxruntime:, transformer_memcpy.cc:111 ApplyImpl] 3 Memcpy nodes are added to the graph main_graph for CUDAExecutionProvider. It might have negative impact on performance (including unable to run CUDA graph). Set session_options.log_severity_level=1 to see the detail logs before this message.[m

@@ -1,0 +1,4 @@
+point,kill_a_watt,ina3221,unit,ratio_kaw_over_ina
+1 idle,10.6,6.847,W,1.548
+2 full load,12.2,8.161,W,1.495
+3 session energy,10.0,5.5,Wh,1.815

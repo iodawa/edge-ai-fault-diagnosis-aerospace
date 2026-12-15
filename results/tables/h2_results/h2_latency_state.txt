@@ -1,0 +1,41 @@
+===== BEFORE the run  2026-11-23T20:46:45 =====
+$ nvpmodel -q
+NV Power Mode: 25W
+1
+$ sudo -n jetson_clocks --show
+SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+Online CPUs: 0-5, Offline CPUs: 
+cpu0:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu1:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu2:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu3:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu4:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu5:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+GPU MinFreq=1020000000 MaxFreq=1020000000 CurrentFreq=1020000000
+Active GPU TPCs: 8
+EMC MinFreq=3199000000 MaxFreq=3199000000 CurrentFreq=3199000000
+FAN Dynamic Speed Control=nvfancontrol hwmon0_pwm1=64
+FAN Dynamic Speed Control=nvfancontrol hwmon0_pwm1_enable=1
+NV Power Mode: 25W
+thermal zones: cpu-thermal=47.3C, gpu-thermal=48.3C, soc0-thermal=46.4C, soc1-thermal=47.7C, soc2-thermal=46.5C, tj-thermal=48.3C
+
+===== AFTER the run  2026-11-23T20:47:40 =====
+$ nvpmodel -q
+NV Power Mode: 25W
+1
+$ sudo -n jetson_clocks --show
+SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+Online CPUs: 0-5, Offline CPUs: 
+cpu0:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu1:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu2:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu3:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu4:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu5:  Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+GPU MinFreq=1020000000 MaxFreq=1020000000 CurrentFreq=1020000000
+Active GPU TPCs: 8
+EMC MinFreq=3199000000 MaxFreq=3199000000 CurrentFreq=3199000000
+FAN Dynamic Speed Control=nvfancontrol hwmon0_pwm1=68
+FAN Dynamic Speed Control=nvfancontrol hwmon0_pwm1_enable=1
+NV Power Mode: 25W
+thermal zones: cpu-thermal=48.7C, gpu-thermal=49.3C, soc0-thermal=47.3C, soc1-thermal=48.8C, soc2-thermal=47.6C, tj-thermal=49.3C

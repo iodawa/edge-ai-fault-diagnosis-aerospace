@@ -1,0 +1,11 @@
+===== BEFORE the run  2026-12-14T19:29:38 =====
+$ nvpmodel -q
+NV Power Mode: 25W
+1
+thermal zones: cpu-thermal=47.5C, gpu-thermal=48.1C, soc0-thermal=46.6C, soc1-thermal=47.9C, soc2-thermal=46.5C, tj-thermal=48.2C
+
+===== AFTER the run  2026-12-14T20:12:35 =====
+$ nvpmodel -q
+NV Power Mode: 25W
+1
+thermal zones: cpu-thermal=48.2C, gpu-thermal=48.6C, soc0-thermal=47.1C, soc1-thermal=48.4C, soc2-thermal=46.9C, tj-thermal=48.6C
