@@ -72,5 +72,6 @@ Each run has the same seven files:
 - `*_state.txt`, `*_stderr.log` — power mode and temperatures before and
   after the run; warnings printed during the run.
 
-Not committed: the scripts that produced these files, the early trial
-runs, and the ONNX parity and INT8/TensorRT test outputs.
+The H3 files were produced by `scripts/h3_energy.py`. Not committed: the
+H2 latency script, the early H3 trial runs, and the ONNX parity and
+INT8/TensorRT test outputs.
