@@ -104,7 +104,7 @@ and [`docs/data-dictionary.md`](data-dictionary.md).
 - Onboard INA3221 power sensing carries bias and ambient-temperature
   sensitivity. In the H3 run the sensor was logged ten times a second
   but its value changed only about once a second, so each 20 s block
-  rests on roughly 20 distinct readings. Idle power was measured once,
+  rests on only a few different values (about 4 on average, range 1 to 11). Idle power was measured once,
   at the start. A Kill-A-Watt P4400 wall meter was used as a
   plausibility check: it read about 1.5 times the sensor (10.6 W
   against 6.847 W at idle, 12.2 W against 8.161 W under load), which is
@@ -131,7 +131,7 @@ and [`docs/data-dictionary.md`](data-dictionary.md).
   1,020 MHz (the H2 setting) about an hour before the run; the run's own
   state file did not record them. An earlier full run, made in a different clock
   state (CPU 1,344 MHz, GPU 918 MHz, 4 GPU units, which differs from the
-  H2 run), gave results within 1.6 points of net energy for 16 of 18
+  H2 run), gave results within 1.7 points of net energy for 16 of 18
   comparisons and the same verdict; it is described in the results
   document and not used for the verdict. The QAT models ran on CUDA
   only, so the INT8 models were not compared on TensorRT.
